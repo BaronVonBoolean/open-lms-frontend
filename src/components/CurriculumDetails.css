@@ -1,0 +1,10 @@
+.curriculum-details-container {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: center;
+    width: 100%;
+    height: 100vh;
+    border-radius: 8px;
+    padding: 20px;
+}
+

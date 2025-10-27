@@ -1,0 +1,17 @@
+
+.list-item {
+    padding: 0.5em;
+    width: 98%;
+}
+
+.list-item h5 {
+    margin: 0em;
+    padding-top: 0.5em;
+}
+
+.list-item p {
+    font-size: smaller;
+    font-style: italic;
+    margin: 0em;
+    padding-left: 2em;
+}

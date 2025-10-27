@@ -1,23 +1,39 @@
 import logo from './logo.svg';
+import Login from './components/Login';
+import { useState, useEffect, useReducer } from "react";
+import { BrowserRouter, Routes, Route } from "react-router";
+import Register from './components/Register';
+import NewCurriculum from './components/NewCurriculum';
+import CurriculumDetails from './components/CurriculumDetails';
+import LessonDisplay from './components/LessonDisplay';
+import Dashboard from './components/Dashboard';
+
 import './App.css';
+import { AppStateContext, AppStateDispatchContext, appStateReducer, initialAppState } from './context/stateContext';
 
 function App() {
+
+  const [appState, appStateDispatch] = useReducer(
+    appStateReducer,
+    initialAppState
+  );
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <AppStateContext.Provider value={appState}>
+        <AppStateDispatchContext.Provider value={appStateDispatch}>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/dashboard/:userId" element={<Dashboard />} />
+              <Route path="/curriculum/new" element={<NewCurriculum />} />
+              <Route path="/curriculum/:curriculumId" element={<CurriculumDetails />} />
+              <Route path="lesson/:lessonId" element={<LessonDisplay />} />
+            </Routes>
+          </BrowserRouter>
+        </AppStateDispatchContext.Provider>
+      </AppStateContext.Provider>
     </div>
   );
 }

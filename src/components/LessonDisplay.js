@@ -1,19 +1,8 @@
 import { useState, useEffect, useRef, useContext } from "react";
 import { AppStateContext } from "../context/stateContext";
 import { useParams } from "react-router";
-import Markdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import MarkdownPanel from "./shared/MarkdownPanel";
 import "./LessonDisplay.css";
-
-import { 
-    headingsPlugin,
-    listsPlugin,
-    quotePlugin,
-    thematicBreakPlugin,
-    markdownShortcutPlugin,
-    MDXEditor,
-} from '@mdxeditor/editor'
-import '@mdxeditor/editor/style.css'
 
 
 function LessonDisplay() {
@@ -33,15 +22,14 @@ function LessonDisplay() {
         })
         .then(response => response.json())
         .then(incomingLesson => {
-            console.log(incomingLesson);
             setLesson(incomingLesson);
         }).catch(error => {
             console.error('Error fetching lesson details:', error);
         });
     }, []);
 
-    async function saveLesson() {
-        const updatedLesson = {...lesson}
+    async function saveLesson(lessonContent) {
+        const updatedLesson = {...lesson, text: lessonContent};
         let response = await fetch(`http://localhost:3000/lessons/${lessonId}`,{
             method: "PATCH",
             headers: { 
@@ -52,6 +40,7 @@ function LessonDisplay() {
                 lesson: updatedLesson
             })
         })
+        setLesson(updatedLesson);
         response = response.json()
 
     };
@@ -59,33 +48,11 @@ function LessonDisplay() {
     return (
         (!lesson ? null : 
         <div className="halfwidth fullheight">
-            <h2>{lesson.title}</h2>
-            {state.userRoles.includes('admin') && <button onClick={() => {
-                if(isEditor) {
-                    saveLesson();
-                }
-                setIsEditor(!isEditor);
-            }} className="btn">{isEditor ? "save" : "edit"}</button>}
-            <p>{lesson.description}</p>
-            {isEditor ? 
-            <div>
-                <MDXEditor 
-                    plugins={[
-                        headingsPlugin(),
-                        listsPlugin(),
-                        quotePlugin(),
-                        thematicBreakPlugin(),
-                        markdownShortcutPlugin()
-                    ]}
-                    ref={ref} 
-                    markdown={lesson.text} 
-                    onChange={(incomingLesson) => {setLesson({...lesson, text: incomingLesson})}} 
-                />
-            </div> :
-            <div>
-                <Markdown remarkPlugins={[remarkGfm]}>{lesson.text}</Markdown>
-            </div>
-            }
+            <MarkdownPanel 
+                content={lesson.text}
+                editable={true}
+                onSave={saveLesson}
+            />
         </div>)
     );
 }

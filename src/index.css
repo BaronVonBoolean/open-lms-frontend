@@ -51,7 +51,6 @@ body {
 
 .halfwidth {
   width: 50%;
-  padding: 20px;
 }
 
 .threequarterwidth {
@@ -62,6 +61,18 @@ body {
 
 .fullwidth {
   width: 100%;
+}
+
+.quarterheight {
+  height: 25vh;
+}
+
+.halfheight {
+  height: 50vh;
+}
+
+.threequarterheight {
+  height: 75vh;
 }
 
 .fullheight {
@@ -80,6 +91,10 @@ body {
 
 .bg-gainsboro {
     background-color: gainsboro;
+}
+
+.border-gainsboro {
+    border: 1px solid gainsboro;
 }
 
 .list-container {
@@ -102,6 +117,21 @@ body {
     margin: 2px;
 }
 
+.list-item:hover {
+    background-color: white;
+    cursor: pointer;
+}
+
+.list-item .markdown-panel {
+    font-style: italic;
+    padding-left: 2em;
+    width: 90%;
+}
+
+.list-item h5 {
+    margin: 0;
+}
+
 .row-space-between {
   display: flex;
   flex-flow: row nowrap;
@@ -112,6 +142,12 @@ body {
   display: flex;
   flex-flow: row nowrap;
   justify-content: center;
+}
+
+.row-space-even {
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-evenly;
 }
 
 .row-vcenter {
@@ -131,4 +167,31 @@ body {
   display: flex;
   flex-flow: column nowrap;
   align-items: center;
+}
+
+.input-container {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.input-row {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+input {
+  border-radius: 2px;
+  border: 1px solid gainsboro;
+  padding: 4px;
+}
+
+label {
+  background-color: aliceblue;
+  font-size: smaller;
+  border: 1px solid lightblue;
+  margin-top: 0.5em;
 }

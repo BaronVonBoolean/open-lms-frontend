@@ -1,41 +1,44 @@
+import CurriculumService from "../services/CurriculumService";
+import MarkdownPanel from "./shared/MarkdownPanel";
+import { useState } from "react";
+
 function NewCurriculum() {
 
+  const [description, setDescription] = useState("## Description\n\nEnter curriculum description here.");
+  const [name, setName] = useState("Curriculum Name");
+  
   async function handleNewCurriculum(event) {
     event.preventDefault();
-    const curriculumName = event.target['curriculum-name'].value;
-    const description = event.target['description'].value;
 
-    const response = await fetch('http://localhost:3000/curricula', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'lms-auth-token': localStorage.getItem('lms-auth-token')
-      },
-      body: JSON.stringify({
-        title: curriculumName,
-        description: description
-      }),
+    const response = await CurriculumService.postCurriculum({
+      name,
+      description
     });
 
-    const result = await response.json();
-    console.log(result);
     alert('Curriculum created successfully!');
   }
 
   return (
     <div className="new-curriculum-container">
       <h2>Create New Curriculum</h2>
-        <form onSubmit={handleNewCurriculum}>
-            <div>
-                <label htmlFor="curriculum-name">Curriculum Name:</label>
-                <input type="text" id="curriculum-name" name="curriculum-name" />
-            </div>
-            <div>
-                <label htmlFor="description">Description:</label>
-                <textarea id="description" name="description"></textarea>
-            </div>
-            <button type="submit">Create Curriculum</button>
-        </form>     
+        <div>
+          <label htmlFor="curriculum-name">Curriculum Name:</label>
+          <input 
+            className="fullwidth"
+            type="text" 
+            id="curriculum-name" 
+            name="curriculum-name" 
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <hr></hr>
+        <MarkdownPanel
+          content={description}
+          editable={true}
+          onSave={setDescription}
+        />
+        <button onClick={handleNewCurriculum}>Create Curriculum</button>
     </div>
   );
 }

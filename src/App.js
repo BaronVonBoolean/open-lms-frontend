@@ -7,6 +7,8 @@ import NewCurriculum from './components/NewCurriculum';
 import CurriculumDetails from './components/CurriculumDetails';
 import LessonDisplay from './components/LessonDisplay';
 import Dashboard from './components/Dashboard';
+import NewLesson from './components/NewLesson';
+import NewModule from './components/NewModule';
 
 import './App.css';
 import { AppStateContext, AppStateDispatchContext, appStateReducer, initialAppState } from './context/stateContext';
@@ -30,6 +32,8 @@ function App() {
               <Route path="/curriculum/new" element={<NewCurriculum />} />
               <Route path="/curriculum/:curriculumId" element={<CurriculumDetails />} />
               <Route path="lesson/:lessonId" element={<LessonDisplay />} />
+              <Route path="lesson/new" element={<NewLesson />} />
+              <Route path="module/new" element={<NewModule />} />
             </Routes>
           </BrowserRouter>
         </AppStateDispatchContext.Provider>

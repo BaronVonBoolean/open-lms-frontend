@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import "./CurriculumList.css";
 import { useNavigate } from "react-router";
+import { AppStateDispatchContext } from "../context/stateContext";
 
-function CurriculumList({userdata}) { 
+function CurriculumList() { 
     const navigate = useNavigate();
     const [curricula, setCurricula] = useState([]);
+    const appStateDispatch = useContext(AppStateDispatchContext)
 
     useEffect(() => {
         fetch(`http://localhost:3000/curricula`,{
@@ -19,6 +21,10 @@ function CurriculumList({userdata}) {
     }, []);
 
     function handleCurriculumClick(curriculum) {
+        appStateDispatch({
+            type: "SET_CURRICULUM",
+            payload: curriculum
+        })
         navigate('/curriculum/' + curriculum.id);
     }
 

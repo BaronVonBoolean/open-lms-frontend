@@ -1,12 +1,16 @@
-import { use, useEffect } from "react";
+import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useState, useContext } from "react";
-import './Dashboard.css';
-import CurriculumList from "./CurriculumList";
+import CurriculumService from "../services/CurriculumService";
+import UserService from "../services/UserService";
 import { AppStateContext, AppStateDispatchContext } from "../context/stateContext";
+import ItemList from "./shared/ItemList";
+import AdminButton from "./shared/AdminButton";
+import './Dashboard.css';
 
 function Dashboard() {
     const { userId } = useParams();
+    const [curricula, setCurricula] = useState([]);
 
     const appState = useContext(AppStateContext)
     const appStateDispatch = useContext(AppStateDispatchContext);
@@ -17,15 +21,27 @@ function Dashboard() {
         navigate('/curriculum/new');
     }
 
+    function handleCurriculumClick(curriculum) {
+        appStateDispatch({
+            type: "SET_CURRICULUM",
+            payload: curriculum
+        })
+        navigate('/curriculum/' + curriculum.id);
+    }
+
     useEffect(() => {
-        getUserData()
+        CurriculumService.getCurricula()
+        .then(incomingCurricula => {
+            setCurricula(incomingCurricula);
+        })
+        UserService.getUser(userId)
         .then(incomingUserData => {
             appStateDispatch({
                 type: "SET_USER", 
                 payload: incomingUserData
             })
         });
-        getUserRoles()
+        UserService.getUserRoles()
         .then(incomingUserRoles => {
             appStateDispatch({
                 type: "SET_ROLES",
@@ -34,36 +50,24 @@ function Dashboard() {
         })
     }, []);
 
-    async function getUserData() {
-        const user = await fetch(`http://localhost:3000/users/${userId}`,{
-            headers: { 
-                'lms-auth-token': localStorage.getItem('lms-auth-token') 
-            }
-        });
-        return await user.json();
-    };
-
-    async function getUserRoles() {
-        const roles = await fetch(`http://localhost:3000/roles`,{
-            headers: { 
-                'lms-auth-token': localStorage.getItem('lms-auth-token') 
-            }
-        });
-        return await roles.json();
-    }
-
     return <div className="dashboard-container">
-        <header className="column-fullwidth">
+        <header className="fullwidth">
             <h1>Welcome to your Dashboard, {appState.user && appState.user.name}!</h1>
-            Roles: {appState.userRoles && appState.userRoles.join(', ')}  
         </header>
         <section className="dashboard-body fullwidth">
             <div className="list-container quarterwidth bg-gainsboro">
                 <h4 className="list-header fullwidth row-space-between">
                     Your Courses:
-                    {appState.userRoles.includes('admin') ? <a className="btn small" onClick={handleNewCurriculum}>+Curriculum</a> : null}
+                    <AdminButton 
+                        label="+curriculum" 
+                        onClick={handleNewCurriculum}
+                    />
                 </h4>
-                <CurriculumList user={appState.user} roles={appState.userRoles}/>
+                <ItemList
+                    items={curricula}
+                    onItemSelect={handleCurriculumClick}
+                    mode="compact"
+                />
             </div>
         </section>
         

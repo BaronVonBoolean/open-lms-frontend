@@ -1,15 +1,30 @@
 import { useEffect, useState, useContext } from 'react';
-import { useParams } from 'react-router';
-import ModuleList from './ModuleList';
+import { useNavigate, useParams } from 'react-router';
+import ItemList from './shared/ItemList';
 import './CurriculumDetails.css';
-import LessonList from './LessonList';
 import { AppStateContext } from '../context/stateContext';
+import AdminButton from './shared/AdminButton';
+import Markdown from 'react-markdown';
+import MarkdownPanel from './shared/MarkdownPanel';
+import ModuleService from '../services/ModuleService';
 
 function CurriculumDetails() {   
+    const navigate = useNavigate();
     const { curriculumId } = useParams();
     const [curriculum, setCurriculum] = useState(null);
     const [selectedModule, setSelectedModule] = useState(null);
     const appState = useContext(AppStateContext)
+
+    const [modules, setModules] = useState([]);
+    const [lessons, setLessons] = useState([]);
+
+    useEffect(() => {
+        ModuleService.getModulesByCurriculum(curriculumId)
+        .then(incomingModules => {
+            setModules(incomingModules);
+        })
+    }, []);
+
     useEffect(() => {   
         fetch(`http://localhost:3000/curricula/${curriculumId}`,{
             headers: { 
@@ -24,19 +39,41 @@ function CurriculumDetails() {
         });
     }, []);
    
+    useEffect(() => {
+        selectedModule && fetch(`http://localhost:3000/lessons/byModule/${selectedModule.id}`,{
+            headers: { 
+                'lms-auth-token': localStorage.getItem('lms-auth-token')
+            }
+        })
+        .then(response => response.json())
+        .then(incomingLessons => {
+            console.log(incomingLessons);
+            setLessons(incomingLessons);
+        })
+    }, [selectedModule]);
+
     function handleNewLesson() {
         // Logic to handle creating a new module
-        alert('New Lesson functionality to be implemented.');
+        navigate('/lesson/new')
     }   
 
     function handleNewModule() {
         // Logic to handle creating a new module
-        alert('New Module functionality to be implemented.');
+        navigate('/module/new')
     }   
 
     function handleModuleClick(module) {
         // Logic to handle module click
         setSelectedModule(module);
+    }
+
+    function handleLessonClick(lesson) {
+        navigate('/lesson/' + lesson.id);
+    }
+
+
+    function handleEditCurriculum() {
+        alert('editing curricula is not implemented yet.')
     }
 
     return (
@@ -46,27 +83,47 @@ function CurriculumDetails() {
                     <p>Loading curriculum details...</p>
                 ) : (
                     <section className="fullwidth fullheight column-center">
-                        <h2>{curriculum.title}</h2>
-                        <p  className="halfwidth">{curriculum.description}</p>
-                            <section className="row-container row-center fullwidth">
+                        <h2>
+                            {curriculum.title}
+                            <AdminButton 
+                                label="edit" 
+                                onClick={handleEditCurriculum}
+                            />
+                        </h2>
+                        <div className="halfwidth">
+                            <MarkdownPanel
+                                content={curriculum.description}
+                                editable={false}
+                            />
+                        </div>
+                        <section className="row-container row-center fullwidth">
                             <div className="list-container quarterwidth bg-gainsboro">
                                 <h4 className="column-fullwidth list-header row-space-between">
-                                    Modules in course:
-                                    {appState.userRoles.includes('admin') ? <a className="btn small" onClick={handleNewModule}>+Module</a> : null}
+                                    Modules
+                                    <AdminButton 
+                                        label="+module" 
+                                        onClick={handleNewModule}
+                                    />
                                 </h4>
-                                <ModuleList 
-                                  onModuleSelect={handleModuleClick} 
-                                  curriculumId={curriculumId}
+                                <ItemList 
+                                  onItemSelect={handleModuleClick} 
+                                  items={modules}
+                                  mode="compact"
                                 />
                             </div>
                             <div className="list-container halfwidth bg-gainsboro">
                                 <h4 className="column-fullwidth list-header row-space-between">
-                                    Lessons in module:
-                                    {appState.userRoles.includes('admin') ? <a className="btn small" onClick={handleNewLesson}>+ New Lesson</a> : null}
+                                    Lessons
+                                    <AdminButton 
+                                        label="+lesson" 
+                                        onClick={handleNewLesson}
+                                    />
                                 </h4>
-                                {selectedModule ? <LessonList 
-                                  module={selectedModule ? selectedModule : null }
-                                /> : <p>Please select a module to view its lessons.</p>}
+                                <ItemList 
+                                    onItemSelect={handleLessonClick}
+                                    items={lessons}
+                                    mode="expanded"
+                                />
                             </div>
                         </section>
                     </section>

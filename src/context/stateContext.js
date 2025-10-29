@@ -15,6 +15,11 @@ export function appStateReducer(state, action) {
                 ...state,
                 user: action.payload
             }
+        case "SET_CURRICULUM":
+            return {
+                ...state,
+                curriculum: action.payload
+            }
         default:
             return state;
     }
@@ -22,5 +27,6 @@ export function appStateReducer(state, action) {
 
 export const initialAppState = {
     user: null,
-    userRoles: []
+    userRoles: [],
+    curriculum: null,
 }
